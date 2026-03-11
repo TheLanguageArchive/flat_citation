@@ -1,0 +1,12 @@
+services:
+  logger.channel.flat_citation:
+    parent: logger.channel_base
+    arguments: ['flat_citation']
+
+  flat_citation.citation_generator:
+    class: Drupal\flat_citation\Service\CitationGenerator
+    arguments:
+      - '@http_client'
+      - '@config.factory'
+      - '@logger.channel.flat_citation'
+      - '@datetime.time'

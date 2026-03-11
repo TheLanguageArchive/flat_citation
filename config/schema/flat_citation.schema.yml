@@ -1,0 +1,13 @@
+flat_citation.settings:
+  type: config_object
+  label: 'FLAT Citation settings'
+  mapping:
+    solr_url:
+      type: string
+      label: 'Solr base URL'
+    namespace_restriction:
+      type: string
+      label: 'Namespace restriction'
+    path_prefix:
+      type: string
+      label: 'Object path prefix'
