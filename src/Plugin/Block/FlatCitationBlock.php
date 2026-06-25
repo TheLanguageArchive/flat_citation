@@ -19,10 +19,20 @@ use Symfony\Component\HttpFoundation\RequestStack;
 )]
 final class FlatCitationBlock extends BlockBase implements ContainerFactoryPluginInterface {
 
+  /**
+   * Constructs a FLAT citation block.
+   *
+   * @param array<string, mixed> $configuration
+   *   The plugin configuration.
+   * @param string $plugin_id
+   *   The plugin ID.
+   * @param mixed $plugin_definition
+   *   The plugin definition.
+   */
   public function __construct(
     array $configuration,
-    $plugin_id,
-    $plugin_definition,
+    string $plugin_id,
+    mixed $plugin_definition,
     private readonly CitationGenerator $citationGenerator,
     private readonly RequestStack $requestStack,
     private readonly ConfigFactoryInterface $configFactory,
@@ -30,6 +40,12 @@ final class FlatCitationBlock extends BlockBase implements ContainerFactoryPlugi
     parent::__construct($configuration, $plugin_id, $plugin_definition);
   }
 
+  /**
+   * {@inheritdoc}
+   *
+   * @param array<string, mixed> $configuration
+   *   The plugin configuration.
+   */
   public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition): self {
     return new self(
       $configuration,
@@ -41,6 +57,12 @@ final class FlatCitationBlock extends BlockBase implements ContainerFactoryPlugi
     );
   }
 
+  /**
+   * {@inheritdoc}
+   *
+   * @return array<string, mixed>
+   *   A render array.
+   */
   public function build(): array {
     $request = $this->requestStack->getCurrentRequest();
     if (!$request) {

@@ -467,6 +467,10 @@ final class CitationGenerator {
     return (bool) preg_match('/.*islandora\/object\/.+\/.+/', $path);
   }
 
+  /**
+   * @return string[]
+   *   Ancestor PIDs, including the current PID.
+   */
   private function ancestors(string $pid, string $namespaceRestriction): array {
     $params = [
       'fl' => 'ancestors_ms',
@@ -495,6 +499,13 @@ final class CitationGenerator {
     return $first;
   }
 
+  /**
+   * @param string[] $ancestors
+   *   Ancestor PIDs.
+   *
+   * @return list<array<string, mixed>>
+   *   Solr documents for the ancestors.
+   */
   private function ancestorInfo(array $ancestors): array {
     if (empty($ancestors)) {
       return [];
@@ -507,6 +518,10 @@ final class CitationGenerator {
     return isset($data['response']['docs']) && is_array($data['response']['docs']) ? $data['response']['docs'] : [];
   }
 
+  /**
+   * @param string[] $ancestors
+   *   Ancestor PIDs.
+   */
   private function ancestorsQuery(array $ancestors): string {
     $parts = [];
     foreach ($ancestors as $ancestor) {
@@ -519,6 +534,13 @@ final class CitationGenerator {
     return 'PID,dc.title,cmd.Contributor,cmd.CreationDate,cmd.url,RELS_EXT_hasModel_uri_ms,RELS_EXT_isConstituentOf_uri_ms,dc.identifier,CMD_Components_lat-corpus_Citation_Authors_ms,CMD_Components_lat-corpus_Citation_Date_ms,CMD_Components_lat-corpus_Citation_Title_ms,CMD_Components_lat-corpus_Citation_Comment_ms,CMD_Components_lat-session_Citation_Authors_ms,CMD_Components_lat-session_Citation_Date_ms,CMD_Components_lat-session_Citation_Title_ms,CMD_Components_lat-session_Citation_Comment_ms,CMD_Components_MPI_Collection_Citation_Authors_ms,CMD_Components_MPI_Collection_Citation_Date_ms,CMD_Components_MPI_Collection_Citation_Title_ms,CMD_Components_MPI_Collection_Citation_Comment_ms,CMD_Components_MPI_Bundle_Citation_Authors_ms,CMD_Components_MPI_Bundle_Citation_Date_ms,CMD_Components_MPI_Bundle_Citation_Title_ms,CMD_Components_MPI_Bundle_Citation_Comment_ms,CMD_Components_lat-SL-session_Citation_Authors_ms,CMD_Components_lat-SL-session_Citation_Date_ms,CMD_Components_lat-SL-session_Citation_Title_ms,CMD_Components_lat-SL-session_Citation_Comment_ms,CMD_Components_lat-corpus_RelatedCitation_Authors_ms,CMD_Components_lat-corpus_RelatedCitation_Date_ms,CMD_Components_lat-corpus_RelatedCitation_Title_ms,CMD_Components_lat-corpus_RelatedCitation_Publication_ms,CMD_Components_lat-corpus_RelatedCitation_Publisher_ms,CMD_Components_lat-corpus_RelatedCitation_PersistentIdentifier_ms,CMD_Components_lat-corpus_RelatedCitation_Comment_ms,CMD_Components_lat-session_RelatedCitation_Authors_ms,CMD_Components_lat-session_RelatedCitation_Date_ms,CMD_Components_lat-session_RelatedCitation_Title_ms,CMD_Components_lat-session_RelatedCitation_Publication_ms,CMD_Components_lat-session_RelatedCitation_Publisher_ms,CMD_Components_lat-session_RelatedCitation_PersistentIdentifier_ms,CMD_Components_lat-session_RelatedCitation_Comment_ms,CMD_Components_MPI_Collection_RelatedCitation_Authors_ms,CMD_Components_MPI_Collection_RelatedCitation_Date_ms,CMD_Components_MPI_Collection_RelatedCitation_Title_ms,CMD_Components_MPI_Collection_RelatedCitation_Publication_ms,CMD_Components_MPI_Collection_RelatedCitation_Publisher_ms,CMD_Components_MPI_Collection_RelatedCitation_PersistentIdentifier_ms,CMD_Components_MPI_Collection_RelatedCitation_Comment_ms,CMD_Components_MPI_Bundle_RelatedCitation_Authors_ms,CMD_Components_MPI_Bundle_RelatedCitation_Date_ms,CMD_Components_MPI_Bundle_RelatedCitation_Title_ms,CMD_Components_MPI_Bundle_RelatedCitation_Publication_ms,CMD_Components_MPI_Bundle_RelatedCitation_Publisher_ms,CMD_Components_MPI_Bundle_RelatedCitation_PersistentIdentifier_ms,CMD_Components_MPI_Bundle_RelatedCitation_Comment_ms,CMD_Components_lat-SL-session_RelatedCitation_Authors_ms,CMD_Components_lat-SL-session_RelatedCitation_Date_ms,CMD_Components_lat-SL-session_RelatedCitation_Title_ms,CMD_Components_lat-SL-session_RelatedCitation_Publication_ms,CMD_Components_lat-SL-session_RelatedCitation_Publisher_ms,CMD_Components_lat-SL-session_RelatedCitation_PersistentIdentifier_ms,CMD_Components_lat-SL-session_RelatedCitation_Comment_ms,CMD_Components_lat-SL-corpus_Citation_Comment_ms,CMD_Components_lat-SL-corpus_RelatedCitation_Authors_ms,CMD_Components_lat-SL-corpus_RelatedCitation_Date_ms,CMD_Components_lat-SL-corpus_RelatedCitation_Title_ms,CMD_Components_lat-SL-corpus_RelatedCitation_Publication_ms,CMD_Components_lat-SL-corpus_RelatedCitation_Publisher_ms,CMD_Components_lat-SL-corpus_RelatedCitation_PersistentIdentifier_ms,CMD_Components_lat-SL-corpus_RelatedCitation_Comment_ms';
   }
 
+  /**
+   * @param array<string, mixed> $params
+   *   Solr query parameters.
+   *
+   * @return array<string, mixed>
+   *   Decoded Solr response.
+   */
   private function query(string $query, array $params = []): array {
     $solrUrl = rtrim((string) $this->configFactory->get('flat_citation.settings')->get('solr_url'), '/');
     if ($solrUrl === '') {
@@ -543,6 +565,10 @@ final class CitationGenerator {
     }
   }
 
+  /**
+   * @param mixed[] $dates
+   *   Date values from metadata.
+   */
   private function dateRange(array $dates): string {
     $years = [];
     foreach ($dates as $date) {
@@ -560,6 +586,10 @@ final class CitationGenerator {
     return $first === $last ? (string) $first : $first . ' - ' . $last;
   }
 
+  /**
+   * @param mixed[] $authors
+   *   Author values from metadata.
+   */
   private function authorsList(array $authors): string {
     $authors = array_values(array_filter($authors, fn ($value) => is_string($value) && $value !== ''));
     $count = count($authors);
@@ -576,6 +606,12 @@ final class CitationGenerator {
     return implode(', ', $authors) . ', and ' . $last;
   }
 
+  /**
+   * @param array<string, mixed> $doc
+   *   Solr document.
+   * @param string[] $fieldNames
+   *   Candidate field names.
+   */
   private function firstField(array $doc, array $fieldNames): string {
     foreach ($fieldNames as $fieldName) {
       if (!array_key_exists($fieldName, $doc)) {
@@ -592,6 +628,13 @@ final class CitationGenerator {
     return '';
   }
 
+  /**
+   * @param list<array<string, mixed>> $docs
+   *   Solr documents.
+   *
+   * @return array<string, array<string, mixed>>
+   *   Documents keyed by PID.
+   */
   private function indexByPid(array $docs): array {
     $index = [];
     foreach ($docs as $doc) {
