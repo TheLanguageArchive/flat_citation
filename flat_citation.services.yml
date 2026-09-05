@@ -6,7 +6,7 @@ services:
   flat_citation.citation_generator:
     class: Drupal\flat_citation\Service\CitationGenerator
     arguments:
-      - '@http_client'
       - '@config.factory'
       - '@logger.channel.flat_citation'
       - '@datetime.time'
+      - '@entity_type.manager'

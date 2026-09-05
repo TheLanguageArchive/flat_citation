@@ -1,0 +1,9 @@
+{
+  "name": "thelanguagearchive/flat_citation",
+  "description": "CMDI citation display for Drupal.",
+  "type": "drupal-custom-module",
+  "license": "GPL-3.0-or-later",
+  "require": {
+    "drupal/core": "^10 || ^11"
+  }
+}
