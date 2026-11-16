@@ -2,6 +2,101 @@ flat_citation.settings:
   type: config_object
   label: 'FLAT Citation settings'
   mapping:
+    name_order:
+      type: string
+      label: 'Default name order for review proposals'
+    name_particles:
+      type: sequence
+      label: 'Surname particles'
+      sequence:
+        type: string
+    name_compound_surnames:
+      type: sequence
+      label: 'Known compound surnames'
+      sequence:
+        type: string
+    name_collection_orders:
+      type: sequence
+      label: 'Collection name-order conventions'
+      sequence:
+        type: mapping
+        mapping:
+          collection:
+            type: string
+          order:
+            type: string
+    name_overrides:
+      type: sequence
+      label: 'Reviewed contributor-name interpretations'
+      sequence:
+        type: mapping
+        mapping:
+          original:
+            type: string
+          given:
+            type: string
+          family:
+            type: string
+          decision:
+            type: string
+          collection:
+            type: string
     path_prefix:
       type: string
       label: 'Object path prefix'
+    field_mappings:
+      type: mapping
+      label: 'Citation field mappings'
+      mapping:
+        title:
+          type: flat_citation_field_sources
+          label: 'Title'
+        authors:
+          type: flat_citation_field_sources
+          label: 'Authors'
+        date:
+          type: flat_citation_field_sources
+          label: 'Date'
+        persistent_identifier:
+          type: flat_citation_field_sources
+          label: 'Persistent identifier'
+        comment:
+          type: flat_citation_field_sources
+          label: 'Comment'
+        isbn:
+          type: flat_citation_field_sources
+          label: 'ISBN'
+        edition:
+          type: flat_citation_field_sources
+          label: 'Edition'
+        oclc_number:
+          type: flat_citation_field_sources
+          label: 'OCLC number'
+        related_authors:
+          type: flat_citation_field_sources
+          label: 'Related authors'
+        related_date:
+          type: flat_citation_field_sources
+          label: 'Related date'
+        related_title:
+          type: flat_citation_field_sources
+          label: 'Related title'
+        related_publication:
+          type: flat_citation_field_sources
+          label: 'Related publication'
+        related_publisher:
+          type: flat_citation_field_sources
+          label: 'Related publisher'
+        related_persistent_identifier:
+          type: flat_citation_field_sources
+          label: 'Related persistent identifier'
+        related_comment:
+          type: flat_citation_field_sources
+          label: 'Related comment'
+
+flat_citation_field_sources:
+  type: sequence
+  label: 'Ordered Search API field IDs'
+  sequence:
+    type: string
+    label: 'Search API field ID'

@@ -1,0 +1,9 @@
+citations:
+  css:
+    theme:
+      css/flat_citation.css: {}
+  js:
+    js/flat_citation.js: {}
+  dependencies:
+    - core/drupal
+    - core/once

@@ -1,0 +1,5 @@
+flat_citation.settings:
+  title: 'FLAT Citation'
+  description: 'Configure Search API fields used for citation elements.'
+  route_name: flat_citation.settings
+  parent: system.admin_config_flat

@@ -1,1 +1,22 @@
 path_prefix: '/islandora/object/'
+name_order: given-first
+name_particles: [van, van de, van den, van der, de, de la, de las, de los, del, da, das, do, dos, von, von der]
+name_compound_surnames: ['Ngue Um']
+name_collection_orders: []
+name_overrides: []
+field_mappings:
+  title: [citation_title, field_full_title, field_alt_title]
+  authors: [citation_authors, fedora_filtered_contributors, field_linked_agent_name]
+  date: [citation_date, creation_date, field_edtf_date_created]
+  persistent_identifier: [citation_persistent_identifier]
+  comment: [citation_comment]
+  isbn: [field_isbn]
+  edition: [field_edition]
+  oclc_number: [field_oclc_number]
+  related_authors: [related_citation_authors]
+  related_date: [related_citation_date]
+  related_title: [related_citation_title]
+  related_publication: [related_citation_publication]
+  related_publisher: [related_citation_publisher]
+  related_persistent_identifier: [related_citation_persistent_identifier]
+  related_comment: [related_citation_comment]

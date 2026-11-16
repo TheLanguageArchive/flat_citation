@@ -1,7 +1,11 @@
 name: FLAT Citation
 type: module
-description: Generates a citation from CMDI metadata in Solr and displays it in a block.
+description: Generates user-selectable citations from indexed CMDI metadata.
 package: FLAT
 core_version_requirement: ^10 || ^11
 dependencies:
   - drupal:block
+  - flat_browser:flat_browser
+  - bibcite:bibcite
+  - bibcite:bibcite_bibtex
+  - bibcite:bibcite_ris

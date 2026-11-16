@@ -1,4 +1,14 @@
 services:
+  flat_citation.name_review:
+    class: Drupal\flat_citation\Service\NameReview
+    arguments: ['@config.factory', '@flat_browser.solr_connector']
+
+  flat_citation.name_review_commands:
+    class: Drupal\flat_citation\Drush\Commands\NameReviewCommands
+    arguments: ['@flat_citation.name_review']
+    tags:
+      - { name: drush.command }
+
   logger.channel.flat_citation:
     parent: logger.channel_base
     arguments: ['flat_citation']
@@ -10,3 +20,9 @@ services:
       - '@logger.channel.flat_citation'
       - '@datetime.time'
       - '@entity_type.manager'
+      - '@bibcite_bibtex.encoder.bibtex'
+      - '@bibcite_ris.encoder.ris'
+      - '@flat_browser.solr_connector'
+      - '@flat_browser.indexed_repository'
+      - '@cache.data'
+      - '@language_manager'

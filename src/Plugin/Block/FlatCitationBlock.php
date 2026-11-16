@@ -6,7 +6,10 @@ namespace Drupal\flat_citation\Plugin\Block;
 
 use Drupal\Core\Block\Attribute\Block;
 use Drupal\Core\Block\BlockBase;
+use Drupal\Core\Cache\Cache;
+use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\Config\ConfigFactoryInterface;
+use Drupal\Component\Utility\Xss;
 use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
 use Drupal\flat_citation\Service\CitationGenerator;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -58,38 +61,69 @@ final class FlatCitationBlock extends BlockBase implements ContainerFactoryPlugi
   }
 
   /**
+   * Cache contexts the citation varies by.
+   *
+   * The object comes from the path; the Solr visibility filter depends on
+   * the user (allow-listed principals, bypass roles); the indexed document
+   * language follows the interface language.
+   */
+  private const CACHE_CONTEXTS = ['url.path', 'route', 'user', 'languages:language_interface'];
+
+  /**
    * {@inheritdoc}
+   *
+   * @return string[]
+   *   The cache contexts.
+   */
+  public function getCacheContexts(): array {
+    return Cache::mergeContexts(parent::getCacheContexts(), self::CACHE_CONTEXTS);
+  }
+
+  /**
+   * {@inheritdoc}
+   *
+   * The citation's tags and its bounded max-age (end of the UTC day for the
+   * "accessed" date, sooner after a failed lookup) come from the generator
+   * and are attached to the build.
    *
    * @return array<string, mixed>
    *   A render array.
    */
   public function build(): array {
+    $cache = (new CacheableMetadata())->setCacheContexts(self::CACHE_CONTEXTS);
     $request = $this->requestStack->getCurrentRequest();
     if (!$request) {
-      return [];
+      return ['#cache' => ['max-age' => 0]];
     }
 
-    $path = $request->getPathInfo();
+    $path = (string) ($this->configuration['citation_path'] ?? $request->getPathInfo());
     $pid = $this->extractPid($path);
     if ($pid === NULL) {
-      return [];
+      $build = [];
+      $cache->applyTo($build);
+      return $build;
     }
 
-    $markup = $this->citationGenerator->generate($pid, $path);
+    $markup = $this->citationGenerator->generateCached($pid, $path, $cache);
     if ($markup === '') {
-      return [];
+      $build = [];
+      $cache->applyTo($build);
+      return $build;
     }
 
-    return [
+    $build = [
       '#type' => 'container',
       '#attributes' => ['class' => ['flat-citation-container']],
+      '#attached' => ['library' => ['flat_citation/citations']],
       'content' => [
         '#markup' => $markup,
-      ],
-      '#cache' => [
-        'contexts' => ['url.path', 'route'],
+        // The default admin tag list removes interactive citation controls.
+        // Keep Drupal's filtering, with only the required control tags added.
+        '#allowed_tags' => array_merge(Xss::getAdminTagList(), ['label', 'select', 'option', 'button']),
       ],
     ];
+    $cache->applyTo($build);
+    return $build;
   }
 
   protected function blockAccess(\Drupal\Core\Session\AccountInterface $account): \Drupal\Core\Access\AccessResult {
@@ -98,12 +132,17 @@ final class FlatCitationBlock extends BlockBase implements ContainerFactoryPlugi
       return \Drupal\Core\Access\AccessResult::forbidden();
     }
 
-    $pid = $this->extractPid($request->getPathInfo());
-    return $pid !== NULL ? \Drupal\Core\Access\AccessResult::allowed() : \Drupal\Core\Access\AccessResult::forbidden();
+    $path = (string) ($this->configuration['citation_path'] ?? $request->getPathInfo());
+    $pid = $this->extractPid($path);
+    // The decision depends on the path and the configured prefix.
+    $result = $pid !== NULL ? \Drupal\Core\Access\AccessResult::allowed() : \Drupal\Core\Access\AccessResult::forbidden();
+    return $result
+      ->addCacheContexts(['url.path'])
+      ->addCacheableDependency($this->configFactory->get('flat_citation.settings'));
   }
 
   private function extractPid(string $path): ?string {
-    $prefix = rtrim((string) $this->configFactory->get('flat_citation.settings')->get('path_prefix'), '/') . '/';
+    $prefix = rtrim((string) ($this->configFactory->get('flat_citation.settings')->get('path_prefix') ?: '/islandora/object/'), '/') . '/';
     if (!str_starts_with($path, $prefix)) {
       return NULL;
     }

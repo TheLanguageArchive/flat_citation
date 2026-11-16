@@ -1,0 +1,7 @@
+flat_citation.settings:
+  path: '/admin/config/flat/citation'
+  defaults:
+    _form: '\Drupal\flat_citation\Form\SettingsForm'
+    _title: 'FLAT Citation'
+  requirements:
+    _permission: 'administer site configuration'
