@@ -16,7 +16,12 @@ use Psr\Log\NullLogger;
 use Symfony\Component\Serializer\Encoder\EncoderInterface;
 
 final class IndexedCitationTest extends TestCase {
-  protected function setUp(): void { Drupal::setContainer(new ContainerBuilder()); }
+  protected function setUp(): void {
+    // The generator's texts go through t(), which needs the translation service.
+    $container = new ContainerBuilder();
+    $container->set('string_translation', new \Drupal\Core\StringTranslation\TranslationManager(new \Drupal\Core\Language\LanguageDefault(['id' => 'en'])));
+    Drupal::setContainer($container);
+  }
   protected function tearDown(): void { Drupal::unsetContainer(); }
 
   private function node(int $id, string $model, array $doc = []): IndexedNode {
@@ -60,6 +65,29 @@ final class IndexedCitationTest extends TestCase {
     self::assertStringContainsString('APA (7th edition)', $html);
     self::assertStringNotContainsString('(adapted)', $html);
     self::assertStringNotContainsString('Citation dates represent data collection or creation.', $html);
+  }
+
+  public function testTheInterfaceTextsOfTheCitationBlockAreTranslatable(): void {
+    // A translator that marks every string it is asked for.
+    $translator = new class implements \Drupal\Core\StringTranslation\Translator\TranslatorInterface {
+      public function getStringTranslation($langcode, $string, $context) { return 'NL:' . $string; }
+      public function reset() {}
+    };
+    $manager = new \Drupal\Core\StringTranslation\TranslationManager(new \Drupal\Core\Language\LanguageDefault(['id' => 'nl']));
+    $manager->setDefaultLangcode('nl');
+    $manager->addTranslator($translator);
+    $container = new ContainerBuilder();
+    $container->set('string_translation', $manager);
+    Drupal::setContainer($container);
+
+    $file = $this->node(42, 'File', ['title' => 'Recording']);
+    $collection = $this->node(1, 'Collection', ['cmdi' => TRUE, 'title' => 'Collection']);
+    $file->parent = $collection; $exports = [];
+    $html = $this->generator([$file, $collection], $exports)->generate('fid:42', '/islandora/object/fid:42');
+    foreach (['Citation', 'Citation format', 'Copy citation', 'Author information could not be extracted automatically for this resource.'] as $text) {
+      self::assertStringContainsString('NL:' . $text, $html, $text);
+    }
+    self::assertStringNotContainsString('>Citation<', $html);
   }
 
   public function testHighestCmdiCollectionWinsAcrossDcOnlyGap(): void {

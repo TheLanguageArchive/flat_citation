@@ -12,23 +12,30 @@ use Drupal\flat_citation\Service\NameInterpreter;
 /** Configures the Search API fields used to build citations. */
 final class SettingsForm extends ConfigFormBase {
 
-  private const ELEMENTS = [
-    'title' => 'Title',
-    'authors' => 'Authors / contributors',
-    'date' => 'Data collection / creation date',
-    'persistent_identifier' => 'Persistent identifier / URL',
-    'comment' => 'Citation note',
-    'isbn' => 'ISBN',
-    'edition' => 'Edition',
-    'oclc_number' => 'OCLC number',
-    'related_authors' => 'Related publication authors',
-    'related_date' => 'Related publication date',
-    'related_title' => 'Related publication title',
-    'related_publication' => 'Related journal or publication',
-    'related_publisher' => 'Related publisher',
-    'related_persistent_identifier' => 'Related persistent identifier',
-    'related_comment' => 'Related citation note',
-  ];
+  /**
+   * The citation elements and their labels.
+   *
+   * @return array<string, \Drupal\Core\StringTranslation\TranslatableMarkup>
+   */
+  private function elements(): array {
+    return [
+      'title' => $this->t('Title'),
+      'authors' => $this->t('Authors / contributors'),
+      'date' => $this->t('Data collection / creation date'),
+      'persistent_identifier' => $this->t('Persistent identifier / URL'),
+      'comment' => $this->t('Citation note'),
+      'isbn' => $this->t('ISBN'),
+      'edition' => $this->t('Edition'),
+      'oclc_number' => $this->t('OCLC number'),
+      'related_authors' => $this->t('Related publication authors'),
+      'related_date' => $this->t('Related publication date'),
+      'related_title' => $this->t('Related publication title'),
+      'related_publication' => $this->t('Related journal or publication'),
+      'related_publisher' => $this->t('Related publisher'),
+      'related_persistent_identifier' => $this->t('Related persistent identifier'),
+      'related_comment' => $this->t('Related citation note'),
+    ];
+  }
 
   public function getFormId(): string {
     return 'flat_citation_settings';
@@ -74,12 +81,12 @@ final class SettingsForm extends ConfigFormBase {
         '#tree' => TRUE,
       ];
     }
-    foreach (self::ELEMENTS as $element => $label) {
+    foreach ($this->elements() as $element => $label) {
       $group = str_starts_with($element, 'related_') ? 'related' : 'primary';
       $fields = $configured[$element] ?? CitationGenerator::DEFAULT_FIELD_MAPPINGS[$element];
       $form[$group][$element] = [
         '#type' => 'textarea',
-        '#title' => $this->t($label),
+        '#title' => $label,
         '#default_value' => implode("\n", is_array($fields) ? $fields : []),
         '#rows' => 2,
         '#description' => match ($element) {
@@ -125,7 +132,7 @@ final class SettingsForm extends ConfigFormBase {
       }
       $seen[$rule[0]] = TRUE;
     }
-    foreach (self::ELEMENTS as $element => $label) {
+    foreach ($this->elements() as $element => $label) {
       $group = str_starts_with($element, 'related_') ? 'related' : 'primary';
       foreach ($this->parseFields((string) $form_state->getValue([$group, $element])) as $fieldId) {
         if (!preg_match('/^[A-Za-z0-9_]+$/D', $fieldId)) {
@@ -138,7 +145,7 @@ final class SettingsForm extends ConfigFormBase {
   public function submitForm(array &$form, FormStateInterface $form_state): void {
     parent::submitForm($form, $form_state);
     $mappings = [];
-    foreach (self::ELEMENTS as $element => $label) {
+    foreach ($this->elements() as $element => $label) {
       $group = str_starts_with($element, 'related_') ? 'related' : 'primary';
       $mappings[$element] = $this->parseFields((string) $form_state->getValue([$group, $element]));
     }

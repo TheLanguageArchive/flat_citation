@@ -123,6 +123,14 @@ final class CollectionCitationTest extends TestCase {
     $contexts->method('assertValidTokens')->willReturn(TRUE);
     $container = new ContainerBuilder();
     $container->set('cache_contexts_manager', $contexts);
+    $container->set('string_translation', new \Drupal\Core\StringTranslation\TranslationManager(new \Drupal\Core\Language\LanguageDefault(['id' => 'en'])));
+    \Drupal::setContainer($container);
+  }
+
+  protected function setUp(): void {
+    // The generator's texts go through t(), which needs the translation service.
+    $container = new ContainerBuilder();
+    $container->set('string_translation', new \Drupal\Core\StringTranslation\TranslationManager(new \Drupal\Core\Language\LanguageDefault(['id' => 'en'])));
     \Drupal::setContainer($container);
   }
 

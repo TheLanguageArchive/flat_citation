@@ -12,6 +12,7 @@ use Drupal\Core\Cache\CacheBackendInterface;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Language\LanguageManagerInterface;
+use Drupal\Core\StringTranslation\StringTranslationTrait;
 use Drupal\flat_browser\SolrConnector;
 use Drupal\node\NodeInterface;
 use Drupal\flat_browser\Service\IndexedNode;
@@ -25,6 +26,8 @@ use Psr\Log\LoggerInterface;
 
 /** Builds citations from normalized CMDI metadata and indexed hierarchy. */
 final class CitationGenerator {
+  use StringTranslationTrait;
+
   private static array $styleCache = [];
   public const DEFAULT_FIELD_MAPPINGS = [
     'title' => ['citation_title', 'field_full_title', 'field_alt_title'],
@@ -194,18 +197,18 @@ final class CitationGenerator {
     if ($ris !== '') $outputs['ris'] = ['label' => 'RIS', 'markup' => '<pre>' . $this->escape($ris) . '</pre>', 'text' => $ris];
     if (!$outputs) return $this->noCitation();
     $firstFormat = isset($outputs['apa']) ? 'apa' : array_key_first($outputs);
-    $controls = '<div class="flat-citation-controls"><label><span>' . $this->escape('Citation format') . '</span><select class="flat-citation-format">';
+    $controls = '<div class="flat-citation-controls"><label><span>' . $this->escape((string) $this->t('Citation format')) . '</span><select class="flat-citation-format">';
     foreach ($outputs as $format => $output) $controls .= '<option value="' . $this->escape($format) . '"' . ($format === $firstFormat ? ' selected' : '') . '>' . $this->escape($output['label']) . '</option>';
-    $controls .= '</select></label><button type="button" class="flat-citation-copy">' . $this->escape('Copy citation') . '</button><span class="flat-citation-copy-status" aria-live="polite"></span></div>';
-    $result = '<div class="flat-citation-output"><h2>Citation</h2><div class="flat-citation-variants">';
+    $controls .= '</select></label><button type="button" class="flat-citation-copy">' . $this->escape((string) $this->t('Copy citation')) . '</button><span class="flat-citation-copy-status" aria-live="polite"></span></div>';
+    $result = '<div class="flat-citation-output"><h2>' . $this->escape((string) $this->t('Citation')) . '</h2><div class="flat-citation-variants">';
     foreach ($outputs as $format => $output) {
       $hidden = $format === $firstFormat ? '' : ' hidden';
       $result .= '<div class="flat-citation-variant" data-citation-format="' . $this->escape($format) . '" data-citation-text="' . $this->escape($output['text']) . '"' . $hidden . '>' . $output['markup'] . '</div>';
     }
     $result .= '</div>';
     if ($comment !== '') $result .= '<p class="comment">' . $this->escape($comment) . '</p>';
-    if ($authors === '') $result .= '<p class="flat-citation-note"><i><small>' . $this->escape('Author information could not be extracted automatically for this resource.') . '</small></i></p>';
-    if ($related = $this->relatedCitation($nodes, $metadata)) $result .= '<p>When using this resource, please cite the following publication as well:</p><p>' . $related . '</p>';
+    if ($authors === '') $result .= '<p class="flat-citation-note"><i><small>' . $this->escape((string) $this->t('Author information could not be extracted automatically for this resource.')) . '</small></i></p>';
+    if ($related = $this->relatedCitation($nodes, $metadata)) $result .= '<p>' . $this->escape((string) $this->t('When using this resource, please cite the following publication as well:')) . '</p><p>' . $related . '</p>';
     if ($relatedComment = $this->mappedAncestorFirst($nodes, $metadata, 'related_comment')) $result .= '<p class="comment">' . $this->escape($relatedComment) . '</p>';
     return $result . $controls . '</div>';
   }
@@ -596,7 +599,7 @@ final class CitationGenerator {
     return strtr($value, ['\\' => '\\textbackslash{}', '{' => '\\{', '}' => '\\}', '&' => '\\&', '%' => '\\%', '$' => '\\$', '#' => '\\#', '_' => '\\_']);
   }
 
-  private function noCitation(): string { return '<h2>Citation</h2>' . $this->escape('A citation could not be generated automatically with the available metadata. Please contact the archive staff for help on how to cite this resource.'); }
+  private function noCitation(): string { return '<h2>' . $this->escape((string) $this->t('Citation')) . '</h2>' . $this->escape((string) $this->t('A citation could not be generated automatically with the available metadata. Please contact the archive staff for help on how to cite this resource.')); }
   private function shouldHide(string $path): bool { return (bool) preg_match('/.*islandora\/object\/.+\/.+/', $path); }
   private function parent(NodeInterface|IndexedNode $node): NodeInterface|IndexedNode|null {
     if ($node instanceof IndexedNode) return $node->parent;
